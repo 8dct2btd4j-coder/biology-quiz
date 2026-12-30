@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار مراجعة الأحياء - ثاني ثانوي (الفصل الأول)</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --primary-bg: #f0fdfa;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .sticky-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .result-box {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(15, 118, 110, 0.08);
+    }
+
+    .result-box h2 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .nav-grid {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .nav-grid-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-btn.answered {
+      background: var(--primary-bg);
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .nav-btn.correct {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .nav-btn.wrong {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      scroll-margin-top: 80px;
+    }
+
+    .card.correct-card {
+      border-color: var(--success);
+      background: #fcfffd;
+    }
+
+    .card.wrong-card {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .q-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .q-num {
+      background: var(--primary-bg);
+      color: var(--primary);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+
+    .option-label:hover {
+      border-color: var(--primary-light);
+      background: var(--primary-bg);
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .option-label.correct-opt {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .option-label.wrong-opt {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .label-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .label-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .label-row label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .label-row select {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .feedback.bad {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .footer-actions {
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .hidden-card {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>مراجعة عامة لكامل المنهج - أحياء ثاني ثانوي</h1>
+    <p>الفصل الدراسي الأول — 47 سؤالاً مع تصحيح تلقائي فوري</p>
+  </header>
+
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="progress-wrap">
+        <div class="progress-text">
+          <span>التقدم في الإجابة</span>
+          <span id="progressCount">0 / 47</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="padding:8px 16px;font-size:0.9rem;" onclick="submitQuiz()">
+        انتهاء وتصحيح الاختبار
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="result-box" id="resultBox">
+      <h2>نتيجة الاختبار</h2>
+      <div class="score-big" id="scoreText">0 / 47</div>
+      <p id="percentText"></p>
+      <div class="result-actions">
+        <button class="btn btn-secondary" onclick="filterWrong(false)">عرض جميع الأسئلة</button>
+        <button class="btn btn-secondary" onclick="filterWrong(true)">عرض الأخطاء فقط</button>
+        <button class="btn btn-primary" onclick="resetQuiz()">إعادة الاختبار</button>
+      </div>
+    </div>
+
+    <div class="nav-grid">
+      <div class="nav-grid-title">التنقل السريع بين الأسئلة:</div>
+      <div class="nav-buttons" id="navButtons"></div>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="footer-actions">
+      <button class="btn btn-primary" onclick="submitQuiz()">انتهاء وتصحيح الاختبار</button>
+    </div>
+  </div>
+
+  <script>
+    const mcqQuestions = [
+      { id: 1, q: "يتكون الهيكل الداخلي الشوكيات الجلد من صفائح من:", opts: ["A) السيليلوز", "B) كربونات الكالسيوم", "C) الكيتين", "D) البروتين"], ans: 1 },
+      { id: 2, q: "ماذا تسمى فتحة الجهاز الوعائي المائي ؟", opts: ["A) المصفاة", "B) مصباح أرسطو", "C) اللواقط القدمية", "D) القناة الحلقية"], ans: 0 },
+      { id: 3, q: "شوكيات الجلد حيوانات", opts: ["A) بدائية الفم", "B) عديمة الفم", "C) ثانوية الفم", "D) وحيدة الخلية"], ans: 2 },
+      { id: 4, q: "ما نوع التناظر في يرقة نجم البحر ؟", opts: ["A) شعاعي", "B) كروي", "C) معدوم", "D) جانبي"], ans: 3 },
+      { id: 5, q: "ما التركيب المرن الشبيه بالخيط في الحبليات ؟", opts: ["A) الحبل الظهري", "B) الذيل", "C) الجيوب البلعومية", "D) الغدة الدرقية"], ans: 0 },
+      { id: 6, q: "ما الجهاز الذي يمكن السمكة من اكتشاف الحركة في الماء؟", opts: ["A) المثانة الهوائية", "B) الخط الجانبي", "C) الخياشيم", "D) الزعانف"], ans: 1 },
+      { id: 7, q: "مم يتكون هيكل الأسماك الغضروفية كالقرش ؟", opts: ["A) العظم", "B) الكيتين", "C) الغضروف", "D) السيليكا"], ans: 2 },
+      { id: 8, q: "ما وحدة التنقية داخل كلية السمكة ؟", opts: ["A) النفرون", "B) الخيشوم", "C) المثانة", "D) الأذين"], ans: 0 },
+      { id: 9, q: "ماذا تسمى يرقة الضفدع ؟", opts: ["A) السلمندر", "B) العلجوم", "C) السيسيليا", "D) أبو ذنيبة"], ans: 3 },
+      { id: 10, q: "كم عدد حجرات قلب البرمائيات ؟", opts: ["A) حجرتان", "B) ثلاث حجرات", "C) أربع حجرات", "D) حجرة واحدة"], ans: 1 },
+      { id: 11, q: "ما الغشاء الذي يحيط بالجنين مباشرة داخل البيضة ؟", opts: ["A) القشرة", "B) المشيمة", "C) الغشاء الرهلي", "D) الكيس المحي"], ans: 2 },
+      { id: 12, q: "تعتبر الزواحف من المخلوقات", opts: ["A) ثابتة الحرارة", "B) متغيرة الحرارة", "C) عديمة الرئات", "D) الثديية"], ans: 1 },
+      { id: 13, q: "ما التركيب الذي تستعمله الأفاعي لتمييز الروائح ؟", opts: ["A) أعضاء جاكوبسون", "B) الغشاء الطبلي", "C) الخط الجانبي", "D) الحوصلة"], ans: 0 },
+      { id: 14, q: "أي الزواحف لها قلب من أربع حجرات ؟", opts: ["A) السلاحف", "B) الأفاعي", "C) السحالي", "D) التمساحيات"], ans: 3 },
+      { id: 15, q: "ما حجرة تخزين الغذاء أسفل المريء في الطيور؟", opts: ["A) القانصة", "B) الحوصلة", "C) المعدة", "D) الأمعاء"], ans: 1 },
+      { id: 16, q: "ما الغدد التي تنتج الحليب في الثدييات؟", opts: ["A) العرقية", "B) الدهنية", "C) اللبنية", "D) اللعابية"], ans: 2 },
+      { id: 17, q: "ما الطبقة العضلية التي تقع تحت الرئتين؟", opts: ["A) الحجاب الحاجز", "B) القصبة الهوائية", "C) الحنجرة", "D) الضلوع"], ans: 0 },
+      { id: 18, q: "ماذا تسمى الثدييات آكلة الأعشاب التي تهضم السيليلوز بمساعدة البكتيريا في معدتها؟", opts: ["A) القوارض", "B) المجترات", "C) آكلات الحشرات", "D) القارتة"], ans: 1 },
+      { id: 19, q: "ماذا تسمى الثدييات التي لها جراب وفترة حمل قصيرة جدا ؟", opts: ["A) المشيمية", "B) الأولية", "C) المجترات", "D) الكيسية"], ans: 3 },
+      { id: 20, q: "ما الثدييات الوحيدة التي تطير ؟", opts: ["A) الخفافيش", "B) السناجب", "C) القوارض", "D) الرئيسيات"], ans: 0 },
+      { id: 21, q: "أشباه الجذور في الحشائش الكبدية", opts: ["A) متعددة الخلايا", "B) وعائية", "C) وحيدة الخلية", "D) خشبية"], ans: 2 },
+      { id: 22, q: "ماذا تسمى الساق السميكة تحت الأرض في الخنشار؟", opts: ["A) الرايزوم", "B) السعفة", "C) البثرة", "D) الدرنة"], ans: 0 },
+      { id: 23, q: "أين تتكون أبواغ الخنشار؟", opts: ["A) المخاريط", "B) الأزهار", "C) الجذور", "D) محافظ الأبواغ"], ans: 3 },
+      { id: 24, q: "أي النباتات تُسمى نباتات التنظيف؟", opts: ["A) الخنشار", "B) ذيل الحصان", "C) الحزازيات", "D) السيكادات"], ans: 1 },
+      { id: 25, q: "ماذا تسمى النباتات الزهرية أيضًا؟", opts: ["A) معراة البذور", "B) لا بذرية", "C) مغطاة البذور", "D) لاوعائية"], ans: 2 },
+      { id: 26, q: "ما النسيج الوعائي الناقل للماء؟", opts: ["A) اللحاء", "B) البشرة", "C) الكامبيوم", "D) الخشب"], ans: 3 },
+      { id: 27, q: "ماذا تسمى الفتحات الصغيرة في بشرة الأوراق التي تدخل منها الغازات ؟", opts: ["A) الثغور", "B) الشعيرات", "C) العديسات", "D) القصيبات"], ans: 0 },
+      { id: 28, q: "ما الخلية التي تزود الأنبوب الغربالي بالطاقة؟", opts: ["A) الحارسة", "B) المرافقة", "C) البرنشيمية", "D) الكولنشيمية"], ans: 1 },
+      { id: 29, q: "ما الهرمون الذي يسبب سيادة القمة النامية ؟", opts: ["A) الجبريلين", "B) الإيثيلين", "C) الأكسين", "D) السيتوكاينين"], ans: 2 },
+      { id: 30, q: "ما الهرمونات التي تسبب استطالة الخلايا وتؤثر في نمو البذور؟", opts: ["A) الأكسينات", "B) السيتوكاينينات", "C) الإيثيلين", "D) الجبريلينات"], ans: 3 },
+      { id: 31, q: "ما عضو التكاثر الأنثوي في الزهرة؟", opts: ["A) السداة", "B) الكربلة", "C) البتلة", "D) السبلة"], ans: 1 },
+      { id: 32, q: "أين يحدث التلقيح في الكربلة ؟", opts: ["A) الميسم", "B) القلم", "C) المبيض", "D) المتك"], ans: 0 },
+      { id: 33, q: "ماذا يسمى السائل الحلو الذي يجذب الحشرات إلى الزهرة؟", opts: ["A) حبوب اللقاح", "B) العصارة", "C) الرحيق", "D) الشمع"], ans: 2 },
+      { id: 34, q: "ما النسيج الذي يتكون نتيجة الإخصاب المزدوج ؟", opts: ["A) غلاف البذرة", "B) الفلقة", "C) الجذير", "D) الإندوسبيرم"], ans: 3 },
+      { id: 35, q: "ما أول جزء من الجنين يظهر خارج البذرة؟", opts: ["A) الجذير", "B) السويقة", "C) الريشة", "D) الفلقة"], ans: 0 },
+      { id: 36, q: "البكتيريا خلايا", opts: ["A) حقيقية النواة", "B) بدائية النواة", "C) نباتية", "D) حيوانية"], ans: 1 },
+      { id: 37, q: "ماذا يسمى الغشاء المزدوج المحيط بالنواة ؟", opts: ["A) الغشاء البلازمي", "B) الجدار الخلوي", "C) الغلاف النووي", "D) الهيكل الخلوي"], ans: 2 },
+      { id: 38, q: "أين يتم إنتاج الرايبوسومات ؟", opts: ["A) النوية", "B) جهاز جولجي", "C) الميتوكندريا", "D) الفجوة"], ans: 0 },
+      { id: 39, q: "ما المادة التي تعطي الجدار الخلوي صلابته ؟", opts: ["A) النشا", "B) الجلايكوجين", "C) الجلوكوز", "D) السيليلوز"], ans: 3 },
+      { id: 40, q: "ماذا تسمى الدهون التي روابط ذرات الكربون فيها أحادية ؟", opts: ["A) غير المشبعة", "B) المشبعة", "C) المفسفرة", "D) الشموع"], ans: 1 },
+      { id: 41, q: "ماذا تسمى رزم الثايلا كويدات المتراصة ؟", opts: ["A) الحشوة", "B) الغرانا", "C) الأعراف", "D) الأصباغ"], ans: 1 },
+      { id: 42, q: "ما الصبغة الأساسية للبناء الضوئي في النباتات ؟", opts: ["A) الكاروتين", "B) الزانثوفيل", "C) الكلوروفيل", "D) الأنثوسيانين"], ans: 2 },
+      { id: 43, q: "ما الإنزيم الذي يعمل في الخطوة النهائية من حلقة كالفن؟", opts: ["A) روبيسكو", "B) الأميليز", "C) الببسين", "D) الليبيز"], ans: 0 },
+      { id: 44, q: "ما المركب السداسي الكربون الذي تبدأ به حلقة كربس ؟", opts: ["A) البيروفيت", "B) أستيل COA", "C) حمض اللاكتيك", "D) حمض الستريك"], ans: 3 },
+      { id: 45, q: "أين يحدث التخمر في الخلية ؟", opts: ["A) الميتوكندريا", "B) السيتوبلازم", "C) النواة", "D) البلاستيدة"], ans: 1 }
+    ];
+
+    const diagramQuestions = [
+      {
+        id: 46,
+        q: "أكمل العناصر الموضحة في الصورة التالية (تركيب الزهرة):",
+        choices: ["الميسم", "القلم", "المبيض", "السبلة"],
+        correct: ["الميسم", "القلم", "المبيض", "السبلة"],
+        svg: `
+          <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="320" height="220" fill="#fff"/>
+            <path d="M160 190 L160 165" stroke="#16a34a" stroke-width="10" stroke-linecap="round"/>
+            <path d="M160 168 Q120 155 100 175 Q135 170 160 168 Z" fill="#22c55e" stroke="#15803d"/>
+            <path d="M160 168 Q200 155 220 175 Q185 170 160 168 Z" fill="#22c55e" stroke="#15803d"/>
+            <path d="M160 160 C105 140 90 95 120 65 C140 85 150 110 160 160 Z" fill="#ef4444" opacity="0.85"/>
+            <path d="M160 160 C215 140 230 95 200 65 C180 85 170 110 160 160 Z" fill="#ef4444" opacity="0.85"/>
+            <ellipse cx="160" cy="135" rx="22" ry="30" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <circle cx="153" cy="142" r="5" fill="#fef08a" stroke="#15803d"/>
+            <circle cx="167" cy="142" r="5" fill="#fef08a" stroke="#15803d"/>
+            <rect x="155" y="45" width="10" height="62" rx="4" fill="#86efac" stroke="#15803d" stroke-width="1.5"/>
+            <ellipse cx="160" cy="40" rx="12" ry="8" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
+            <line x1="65" y1="40" x2="148" y2="40" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="50" y="45" font-size="16" font-weight="bold" fill="#0f172a">1</text>
+            <line x1="65" y1="82" x2="155" y2="82" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="50" y="87" font-size="16" font-weight="bold" fill="#0f172a">2</text>
+            <line x1="65" y1="135" x2="138" y2="135" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="50" y="140" font-size="16" font-weight="bold" fill="#0f172a">3</text>
+            <line x1="65" y1="175" x2="115" y2="170" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="50" y="180" font-size="16" font-weight="bold" fill="#0f172a">4</text>
+          </svg>
+        `
+      },
+      {
+        id: 47,
+        q: "أكمل العناصر الموضحة في الصورة التالية (الأنبوب الغربالي والخلية المرافقة):",
+        choices: ["الأنبوب الغربالي", "الصفيحة الغربالية", "النواة", "الخلية المرافقة"],
+        correct: ["الأنبوب الغربالي", "الصفيحة الغربالية", "النواة", "الخلية المرافقة"],
+        svg: `
+          <svg viewBox="0 0 320 220" width="320" height="220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="320" height="220" fill="#fff"/>
+            <rect x="135" y="20" width="75" height="180" rx="8" fill="#f3e8d2" stroke="#92400e" stroke-width="2"/>
+            <line x1="135" y1="68" x2="210" y2="68" stroke="#92400e" stroke-width="4" stroke-dasharray="10,6"/>
+            <line x1="135" y1="152" x2="210" y2="152" stroke="#92400e" stroke-width="4" stroke-dasharray="10,6"/>
+            <path d="M135 65 C98 78 98 142 135 155 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+            <ellipse cx="118" cy="110" rx="8" ry="12" fill="#a855f7" stroke="#6b21a8" stroke-width="1.5"/>
+            <line x1="210" y1="100" x2="260" y2="100" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="268" y="105" font-size="16" font-weight="bold" fill="#0f172a">1</text>
+            <line x1="190" y1="152" x2="260" y2="165" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="268" y="170" font-size="16" font-weight="bold" fill="#0f172a">2</text>
+            <line x1="62" y1="105" x2="112" y2="108" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="45" y="110" font-size="16" font-weight="bold" fill="#0f172a">3</text>
+            <line x1="62" y1="145" x2="108" y2="132" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="45" y="150" font-size="16" font-weight="bold" fill="#0f172a">4</text>
+          </svg>
+        `
+      }
+    ];
+
+    const totalQuestions = mcqQuestions.length + diagramQuestions.length;
+    const quizContainer = document.getElementById("quizContainer");
+    const navButtons = document.getElementById("navButtons");
+
+    function buildQuiz() {
+      quizContainer.innerHTML = "";
+      navButtons.innerHTML = "";
+
+      for (let i = 1; i <= totalQuestions; i++) {
+        const b = document.createElement("button");
+        b.className = "nav-btn";
+        b.id = `nav-${i}`;
+        b.textContent = i;
+        b.onclick = () => document.getElementById(`card-${i}`).scrollIntoView({ behavior: "smooth" });
+        navButtons.appendChild(b);
+      }
+
+      mcqQuestions.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${item.id}`;
+        const optsHtml = item.opts.map((opt, idx) => `
+          <label class="option-label" id="opt-${item.id}-${idx}">
+            <input type="radio" name="q${item.id}" value="${idx}" onchange="updateProgress()" />
+            <span>${opt}</span>
+          </label>
+        `).join("");
+
+        card.innerHTML = `
+          <div class="q-title">
+            <span class="q-num">${item.id}</span>
+            <span>${item.q}</span>
+          </div>
+          <div class="options">${optsHtml}</div>
+          <div class="feedback" id="fb-${item.id}"></div>
+        `;
+        quizContainer.appendChild(card);
+      });
+
+      diagramQuestions.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${item.id}`;
+
+        const selectsHtml = [1, 2, 3, 4].map((num, idx) => {
+          const options = item.choices.map(c => `<option value="${c}">${c}</option>`).join("");
+          return `
+            <div class="label-row">
+              <label for="d-${item.id}-${idx}">العنصر رقم (${num}):</label>
+              <select id="d-${item.id}-${idx}" onchange="updateProgress()">
+                <option value="">-- اختر الإجابة --</option>
+                ${options}
+              </select>
+            </div>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="q-title">
+            <span class="q-num">${item.id}</span>
+            <span>${item.q}</span>
+          </div>
+          <div class="diagram-box">${item.svg}</div>
+          <div class="label-inputs">${selectsHtml}</div>
+          <div class="feedback" id="fb-${item.id}"></div>
+        `;
+        quizContainer.appendChild(card);
+      });
+    }
+
+    function updateProgress() {
+      let answered = 0;
+
+      mcqQuestions.forEach((item) => {
+        const selected = document.querySelector(`input[name="q${item.id}"]:checked`);
+        const navBtn = document.getElementById(`nav-${item.id}`);
+        if (selected) {
+          answered++;
+          navBtn.classList.add("answered");
+        } else {
+          navBtn.classList.remove("answered");
+        }
+      });
+
+      diagramQuestions.forEach((item) => {
+        const allFilled = [0, 1, 2, 3].every(idx => document.getElementById(`d-${item.id}-${idx}`).value !== "");
+        const navBtn = document.getElementById(`nav-${item.id}`);
+        if (allFilled) {
+          answered++;
+          navBtn.classList.add("answered");
+        } else {
+          navBtn.classList.remove("answered");
+        }
+      });
+
+      document.getElementById("progressCount").textContent = `${answered} / ${totalQuestions}`;
+      document.getElementById("progressFill").style.width = `${(answered / totalQuestions) * 100}%`;
+    }
+
+    function submitQuiz() {
+      let score = 0;
+
+      mcqQuestions.forEach((item) => {
+        const card = document.getElementById(`card-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const navBtn = document.getElementById(`nav-${item.id}`);
+        const selected = document.querySelector(`input[name="q${item.id}"]:checked`);
+
+        card.classList.remove("correct-card", "wrong-card");
+        navBtn.classList.remove("correct", "wrong");
+        item.opts.forEach((_, idx) => {
+          document.getElementById(`opt-${item.id}-${idx}`).classList.remove("correct-opt", "wrong-opt");
+        });
+
+        const correctLabel = document.getElementById(`opt-${item.id}-${item.ans}`);
+        if (selected && Number(selected.value) === item.ans) {
+          score++;
+          card.classList.add("correct-card");
+          navBtn.classList.add("correct");
+          correctLabel.classList.add("correct-opt");
+          fb.className = "feedback ok";
+          fb.textContent = "إجابة صحيحة! أحسنت.";
+        } else {
+          card.classList.add("wrong-card");
+          navBtn.classList.add("wrong");
+          correctLabel.classList.add("correct-opt");
+          if (selected) {
+            document.getElementById(`opt-${item.id}-${selected.value}`).classList.add("wrong-opt");
+          }
+          fb.className = "feedback bad";
+          fb.textContent = `إجابة خاطئة. الإجابة الصحيحة: ${item.opts[item.ans]}`;
+        }
+      });
+
+      diagramQuestions.forEach((item) => {
+        const card = document.getElementById(`card-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const navBtn = document.getElementById(`nav-${item.id}`);
+        card.classList.remove("correct-card", "wrong-card");
+        navBtn.classList.remove("correct", "wrong");
+
+        const isAllCorrect = item.correct.every((ans, idx) => document.getElementById(`d-${item.id}-${idx}`).value === ans);
+        if (isAllCorrect) {
+          score++;
+          card.classList.add("correct-card");
+          navBtn.classList.add("correct");
+          fb.className = "feedback ok";
+          fb.textContent = "إجابة صحيحة! جميع التسميات مطابقة.";
+        } else {
+          card.classList.add("wrong-card");
+          navBtn.classList.add("wrong");
+          fb.className = "feedback bad";
+          fb.textContent = `الإجابة الصحيحة: 1- ${item.correct[0]} | 2- ${item.correct[1]} | 3- ${item.correct[2]} | 4- ${item.correct[3]}`;
+        }
+      });
+
+      const percent = Math.round((score / totalQuestions) * 100);
+      document.getElementById("scoreText").textContent = `${score} / ${totalQuestions}`;
+      document.getElementById("percentText").textContent = `نسبتك المئوية: ${percent}%`;
+      document.getElementById("resultBox").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function filterWrong(onlyWrong) {
+      for (let i = 1; i <= totalQuestions; i++) {
+        const card = document.getElementById(`card-${i}`);
+        if (onlyWrong && !card.classList.contains("wrong-card")) {
+          card.classList.add("hidden-card");
+        } else {
+          card.classList.remove("hidden-card");
+        }
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById("resultBox").style.display = "none";
+      buildQuiz();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    buildQuiz();
+  </script>
+</body>
+</html>
